@@ -74,7 +74,9 @@ async function cleanupLegacyKeysOnce(): Promise<void> {
 export async function clearAllAppStorage(): Promise<void> {
   const allKeys = await AsyncStorage.getAllKeys();
   const appKeys = allKeys.filter(
-    (k) => k.startsWith('@mon_edt_uca/') || k.startsWith('@mon_edt/'),
+    (k) =>
+      (k.startsWith('@mon_edt_uca/') || k.startsWith('@mon_edt/')) &&
+      k !== '@mon_edt/rate_limit_v1',
   );
   if (appKeys.length > 0) {
     await AsyncStorage.multiRemove(appKeys);

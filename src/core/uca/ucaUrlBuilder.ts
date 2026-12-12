@@ -2,6 +2,7 @@ export const UCA_CALENDAR_BASE_URL =
   'https://edt.uca.fr/jsp/custom/modules/plannings/anonymous_cal.jsp';
 
 export const DEFAULT_UCA_PROJECT_ID = 4;
+export const MAX_UCA_RESOURCES = 15;
 
 export interface UcaUrlOptions {
   projectId?: number;
@@ -41,6 +42,11 @@ export function buildUcaCalendarUrl(
   );
   if (uniqueIds.length === 0) {
     throw new Error('Au moins un groupe doit être sélectionné.');
+  }
+  if (uniqueIds.length > MAX_UCA_RESOURCES) {
+    throw new Error(
+      `Maximum ${MAX_UCA_RESOURCES} groupes peuvent être synchronisés simultanément.`,
+    );
   }
 
   const projectId = options.projectId ?? DEFAULT_UCA_PROJECT_ID;

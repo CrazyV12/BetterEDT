@@ -18,6 +18,7 @@ import {
   UcaCatalogNode,
   UcaSearchResult,
 } from '../core/uca/ucaCatalog';
+import { MAX_UCA_RESOURCES } from '../core/uca/ucaUrlBuilder';
 import { AppTheme } from '../theme/theme';
 
 interface UcaResourcePickerProps {
@@ -66,9 +67,15 @@ export function UcaResourcePicker({
   );
 
   const toggleId = useCallback((id: number) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
+    setSelectedIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((x) => x !== id);
+      }
+      if (prev.length >= MAX_UCA_RESOURCES) {
+        return prev;
+      }
+      return [...prev, id];
+    });
   }, []);
 
   const handleBack = () => {
@@ -301,6 +308,17 @@ export function UcaResourcePicker({
             numberOfLines={1}
           >
             {breadcrumb.map((b) => b.label).join(' › ')}
+          </Text>
+        </View>
+      )}
+
+      {/* Limit warning when max resources reached */}
+      {selectedIds.length >= MAX_UCA_RESOURCES && (
+        <View
+          style={[styles.errorBox, { backgroundColor: theme.warningSoft }]}
+        >
+          <Text style={[styles.errorText, { color: theme.warningText }]}>
+            Limite atteinte ({MAX_UCA_RESOURCES} groupes maximum).
           </Text>
         </View>
       )}

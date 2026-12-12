@@ -98,6 +98,13 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
 
   const hasAutoRefreshed = useRef(false);
 
+  // Auto-dismiss transient cooldown / rate-limit notices after 4.5 seconds
+  useEffect(() => {
+    if (!syncError) return undefined;
+    const timer = setTimeout(() => setSyncError(null), 4500);
+    return () => clearTimeout(timer);
+  }, [syncError]);
+
   const theme = useMemo<AppTheme>(() => {
     if (preferences.theme === 'dark') return DARK_THEME;
     if (preferences.theme === 'light') return LIGHT_THEME;
@@ -162,7 +169,9 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
       if (remoteUrl) {
         setIsSyncing(true);
         try {
-          const freshIcs = await fetchAdeIcsFromUrl(remoteUrl);
+          const freshIcs = await fetchAdeIcsFromUrl(remoteUrl, {
+            mode: 'auto',
+          });
           if (!active) return;
           const nextCal = parseAdeCalendar(freshIcs);
           const nextIdx = buildScheduleIndex(nextCal);
@@ -188,6 +197,10 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
           });
         } catch (err) {
           if (!active) return;
+          if (err instanceof AdeFetchError && err.isSilentSkip) {
+            // Cache is still fresh (< 5 min): skip network call silently
+            return;
+          }
           if (err instanceof AdeFetchError && err.isNetworkError) {
             setIsOfflineFallback(true);
           }
@@ -255,7 +268,7 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
       setSyncError(null);
       try {
         const url = buildUcaCalendarUrl(resourceIds);
-        const icsText = await fetchAdeIcsFromUrl(url);
+        const icsText = await fetchAdeIcsFromUrl(url, { mode: 'manual' });
         const parsed = parseAdeCalendar(icsText);
 
         const sameIds =
@@ -273,6 +286,9 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
         });
         return { ok: true };
       } catch (err) {
+        if (err instanceof AdeFetchError && err.isSilentSkip) {
+          return { ok: true };
+        }
         const message =
           err instanceof Error
             ? err.message
@@ -299,7 +315,7 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
       setSyncError(null);
       try {
         const trimmed = url.trim();
-        const icsText = await fetchAdeIcsFromUrl(trimmed);
+        const icsText = await fetchAdeIcsFromUrl(trimmed, { mode: 'manual' });
         const parsed = parseAdeCalendar(icsText);
         if (parsed.events.length === 0) {
           const msg = 'Aucun cours trouvé dans ce calendrier.';
@@ -321,6 +337,9 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
         });
         return { ok: true };
       } catch (err) {
+        if (err instanceof AdeFetchError && err.isSilentSkip) {
+          return { ok: true };
+        }
         const message =
           err instanceof Error
             ? err.message
