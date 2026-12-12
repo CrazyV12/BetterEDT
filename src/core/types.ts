@@ -79,6 +79,10 @@ export interface GroupInfo {
   label: string;
 }
 
+export interface GroupOption extends GroupInfo {
+  eventCount: number;
+}
+
 export interface CourseEvent {
   uid: string;
   sequence: number;

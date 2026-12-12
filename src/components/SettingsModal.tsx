@@ -451,9 +451,6 @@ const styles = StyleSheet.create({
     padding: 4,
     gap: 4,
   },
-  horizonRow: {
-    marginTop: 8,
-  },
   segmentBtn: {
     flex: 1,
     flexDirection: 'row',

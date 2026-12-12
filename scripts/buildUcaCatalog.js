@@ -7,9 +7,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const inputPath =
-  process.argv[2] || 'c:\\Users\\romai\\Downloads\\pagesource.html';
+const inputPath = process.argv[2];
 const outputPath = path.resolve(__dirname, '../src/data/ucaCatalog.json');
+
+if (!inputPath) {
+  console.error('Usage: node scripts/buildUcaCatalog.js <path-to-pagesource.html>');
+  process.exit(1);
+}
 
 function unescapeHtml(s) {
   return s

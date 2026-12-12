@@ -9,8 +9,7 @@
     "web": "expo start --web",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "sync:sample": "node -e \"const fs=require('fs');if(fs.existsSync('v1.ics')){const v=fs.readFileSync('v1.ics','utf8');fs.writeFileSync('src/data/v1Ics.ts','// Auto-generated from root v1.ics\\nexport const V1_ICS: string = '+JSON.stringify(v)+';\\n','utf8');}\""
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

@@ -9,6 +9,7 @@ web-build/
 *.key
 *.mobileprovision
 *.orig.*
+*.ics
 .DS_Store
 npm-debug.*
 yarn-debug.*

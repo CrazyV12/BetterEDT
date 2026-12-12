@@ -25,7 +25,7 @@ Scannez le QR code avec **Expo Go** sur Android ou iOS.
 ## Scripts utiles
 
 ```bash
-npm test          # Lance les 38 tests unitaires (Vitest)
+npm test          # Lance la suite de tests unitaires (Vitest)
 npm run typecheck # Vérifie le typage TypeScript strict
 ```
 

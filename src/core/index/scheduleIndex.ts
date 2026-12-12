@@ -1,13 +1,9 @@
 import { canonicalizeGroupKey } from '../ics/normalizer';
-import { GroupOption } from '../sync/filterEngine';
-import { CourseEvent, ParsedCalendar } from '../types';
-import { buildGroupHierarchy, GroupFolder } from './groupHierarchy';
+import { CourseEvent, GroupOption, ParsedCalendar } from '../types';
 
 /**
- * In-memory inverted index built ONCE per parsed calendar so that:
- * - Filtering events by selected groups runs in O(k) instead of scanning 11,000+ events.
- * - Group folder/subfolder hierarchy is precomputed once.
- * - Instant search over 2,500+ groups works in < 2ms.
+ * In-memory inverted index built once per parsed calendar so that
+ * filtering by group runs in O(k) and day lookups run in O(1).
  */
 export interface ScheduleIndex {
   calendar: ParsedCalendar;
@@ -15,7 +11,6 @@ export interface ScheduleIndex {
   eventsByGroupKey: Map<string, number[]>;
   groupOptions: GroupOption[];
   groupOptionByKey: Map<string, GroupOption>;
-  groupTree: GroupFolder[];
 }
 
 export function buildScheduleIndex(calendar: ParsedCalendar): ScheduleIndex {
@@ -56,23 +51,18 @@ export function buildScheduleIndex(calendar: ParsedCalendar): ScheduleIndex {
     }),
   );
 
-  const groupTree = buildGroupHierarchy(groupOptions, eventsByGroupKey, events);
-
   return {
     calendar,
     events,
     eventsByGroupKey,
     groupOptions,
     groupOptionByKey,
-    groupTree,
   };
 }
 
 /**
  * Fast O(k) query returning chronologically sorted CourseEvents matching at least one
  * of the selected canonical group keys.
- *
- * Returns [] when selectedGroupKeys is empty (by design: the user chooses their groups first).
  */
 export function queryEventsByGroups(
   index: ScheduleIndex | null,
@@ -84,7 +74,6 @@ export function queryEventsByGroups(
 
   const { events, eventsByGroupKey } = index;
 
-  // Fast path: single group selected (already sorted in events order!)
   if (selectedGroupKeys.length === 1) {
     const indices = eventsByGroupKey.get(selectedGroupKeys[0]!);
     if (!indices || indices.length === 0) return [];
@@ -95,7 +84,6 @@ export function queryEventsByGroups(
     return result;
   }
 
-  // Multi-group path: deduplicate via typed Uint8Array bitset & collect in chronological order
   const seen = new Uint8Array(events.length);
   const matchedIndices: number[] = [];
   for (const key of selectedGroupKeys) {
@@ -119,7 +107,7 @@ export function queryEventsByGroups(
 }
 
 /**
- * Groups an already-filtered event list by Europe/Paris dateKey (YYYY-MM-DD) for O(1) day/week lookups.
+ * Groups an event list by Europe/Paris dateKey (YYYY-MM-DD) for O(1) day/week lookups.
  */
 export function groupEventsByDate(
   events: CourseEvent[],
