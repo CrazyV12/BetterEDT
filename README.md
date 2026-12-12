@@ -15,9 +15,9 @@ Application mobile **Android & iOS** (React Native / Expo / TypeScript) permetta
 
 ## Télécharger l'APK (Android)
 
-L'APK autonome compilé localement (`arm64-v8a` + `armeabi-v7a`, Android 7.0+) est disponible directement dans le dépôt :
+L'APK autonome compilé localement (`arm64-v8a` + `armeabi-v7a`, Android 7.0+) est téléchargeable directement ici :
 
-- **[BetterEDT-v1.0.0.apk](./releases/BetterEDT-v1.0.0.apk)** *(cliquez sur « Download raw file » sur GitHub puis installez-le sur votre téléphone Android)*
+- **[Télécharger BetterEDT-v1.0.0.apk](https://github.com/CrazyV12/BetterEDT/raw/main/releases/BetterEDT-v1.0.0.apk)**
 
 ## Démarrage rapide
 
