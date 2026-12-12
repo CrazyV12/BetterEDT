@@ -1,0 +1,33 @@
+{
+  "name": "mon-edt-uca",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "sync:sample": "node -e \"const fs=require('fs');if(fs.existsSync('v1.ics')){const v=fs.readFileSync('v1.ics','utf8');fs.writeFileSync('src/data/v1Ics.ts','// Auto-generated from root v1.ics\\nexport const V1_ICS: string = '+JSON.stringify(v)+';\\n','utf8');}\""
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "^58.1.2",
+    "expo-asset": "~58.0.21",
+    "expo-font": "~58.0.12",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^3.1.4"
+  },
+  "private": true
+}
