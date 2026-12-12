@@ -13,6 +13,12 @@ Application mobile **Android & iOS** (React Native / Expo / TypeScript) permetta
 - **Thèmes** : Clair, Sombre ou Appareil (par défaut).
 - **Parser ADE Campus dédié** (`src/core/`) : dépliage RFC 5545, conversion UTC → `Europe/Paris` (CET/CEST), extraction des types (`CM`, `TD`, `TP`, `EXAMEN`, `TUTORAT`), salles, enseignants, outils et groupes.
 
+## Télécharger l'APK (Android)
+
+L'APK autonome compilé localement (`arm64-v8a` + `armeabi-v7a`, Android 7.0+) est disponible directement dans le dépôt :
+
+- **[BetterEDT-v1.0.0.apk](./releases/BetterEDT-v1.0.0.apk)** *(cliquez sur « Download raw file » sur GitHub puis installez-le sur votre téléphone Android)*
+
 ## Démarrage rapide
 
 ```bash
