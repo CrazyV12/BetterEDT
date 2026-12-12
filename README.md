@@ -1,4 +1,4 @@
-# Mon EDT — Emploi du temps UCA
+# BetterEDT — Emploi du temps UCA
 
 Application mobile **Android & iOS** (React Native / Expo / TypeScript) permettant aux étudiants de l'Université Clermont Auvergne (UCA) de consulter leur emploi du temps de manière fluide, minimaliste et hors-ligne à partir des flux iCalendar (`.ics`) ADE Campus.
 

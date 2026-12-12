@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Mon EDT",
-    "slug": "mon-edt-uca",
+    "name": "BetterEDT",
+    "slug": "better-edt",
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
