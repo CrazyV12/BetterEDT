@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -223,13 +224,22 @@ export function UcaResourcePicker({
     <View style={styles.container}>
       {mode === 'onboarding' && (
         <View style={styles.welcomeHeader}>
-          <Text style={[styles.welcomeTitle, { color: theme.textPrimary }]}>
-            Votre emploi du temps
-          </Text>
-          <Text style={[styles.welcomeSub, { color: theme.textSecondary }]}>
-            Sélectionnez vos groupes de l’Université Clermont Auvergne pour
-            synchroniser automatiquement vos cours.
-          </Text>
+          <View style={styles.welcomeTitleRow}>
+            <Image
+              source={require('../../assets/splash-icon.png')}
+              style={styles.welcomeLogo}
+              accessibilityLabel="Logo BetterEDT"
+            />
+            <View style={styles.welcomeTitleText}>
+              <Text style={[styles.welcomeTitle, { color: theme.textPrimary }]}>
+                BetterEDT
+              </Text>
+              <Text style={[styles.welcomeSub, { color: theme.textSecondary }]}>
+                Sélectionnez vos groupes de l’Université Clermont Auvergne pour
+                synchroniser vos cours.
+              </Text>
+            </View>
+          </View>
         </View>
       )}
 
@@ -417,15 +427,27 @@ const styles = StyleSheet.create({
   welcomeHeader: {
     marginBottom: 14,
   },
+  welcomeTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  welcomeLogo: {
+    width: 52,
+    height: 52,
+  },
+  welcomeTitleText: {
+    flex: 1,
+  },
   welcomeTitle: {
-    fontSize: 24,
+    fontSize: 23,
     fontWeight: '800',
     letterSpacing: -0.4,
   },
   welcomeSub: {
-    fontSize: 13.5,
-    lineHeight: 19,
-    marginTop: 4,
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 2,
   },
   searchBox: {
     flexDirection: 'row',

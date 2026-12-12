@@ -4,12 +4,19 @@
     "slug": "better-edt",
     "version": "1.0.0",
     "orientation": "default",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#151F32"
+    },
     "android": {
       "package": "fr.uca.monedt",
       "adaptiveIcon": {
-        "backgroundColor": "#1E3A8A"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1B263B"
       }
     },
     "ios": {
@@ -17,7 +24,8 @@
       "bundleIdentifier": "fr.uca.monedt"
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-asset",
