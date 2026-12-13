@@ -1,0 +1,8 @@
+{
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/((?!api/|assets/|_expo/|manifest\\.json|sw\\.js|favicon\\.png|icon-192\\.png|icon-512\\.png|apple-touch-icon\\.png).*)", "destination": "/index.html" }
+  ]
+}

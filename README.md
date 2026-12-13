@@ -19,7 +19,28 @@ L'APK autonome compilé localement (`arm64-v8a` + `armeabi-v7a`, Android 7.0+) e
 
 - **[Télécharger BetterEDT-v1.0.0.apk](https://github.com/CrazyV12/BetterEDT/raw/main/releases/BetterEDT-v1.0.0.apk)**
 
-## Démarrage rapide
+## Version Web & iPhone (PWA responsive)
+
+BetterEDT fonctionne aussi en **application web responsive** (PC, tablette et iPhone via Safari → *Partager → Sur l'écran d'accueil*).
+
+### Tester en local (avec synchronisation UCA en direct)
+
+```bash
+npm install
+npm run build:web
+npm run web:preview
+```
+
+Puis ouvrez `http://localhost:4173` dans votre navigateur.
+
+### Déployer gratuitement (Vercel ou Cloudflare Pages)
+
+Le dépôt inclut déjà le relais serverless sécurisé `/api/ics` (nécessaire pour contourner la restriction CORS du serveur UCA depuis un navigateur) :
+
+- **Vercel** (`vercel.json` + `api/ics.ts`) : importez le dépôt GitHub `CrazyV12/BetterEDT` et cliquez sur **Deploy** (configuration détectée automatiquement).
+- **Cloudflare Pages** (`functions/api/ics.ts`) : connectez le dépôt avec la commande de build `npm run build:web` et le dossier de sortie `dist`.
+
+## Démarrage rapide (Expo Go)
 
 ```bash
 npm install

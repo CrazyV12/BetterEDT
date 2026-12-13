@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,6 +27,9 @@ export function CourseDetailModal({
   theme,
   onClose,
 }: CourseDetailModalProps) {
+  const { width } = useWindowDimensions();
+  const isDialog = width >= 640;
+
   if (!event) return null;
 
   const palette = theme.courseTypes[event.type];
@@ -34,18 +38,31 @@ export function CourseDetailModal({
     <Modal
       visible={Boolean(event)}
       transparent
-      animationType="slide"
+      animationType={isDialog ? 'fade' : 'slide'}
       onRequestClose={onClose}
     >
       <Pressable
-        style={[styles.backdrop, { backgroundColor: theme.overlay }]}
+        style={[
+          styles.backdrop,
+          isDialog && styles.backdropDialog,
+          { backgroundColor: theme.overlay },
+        ]}
         onPress={onClose}
       >
         <Pressable
-          style={[styles.sheet, { backgroundColor: theme.surface }]}
+          style={[
+            styles.sheet,
+            isDialog && [
+              styles.dialogSheet,
+              { borderColor: theme.border, borderWidth: 1 },
+            ],
+            { backgroundColor: theme.surface },
+          ]}
           onPress={(e) => e.stopPropagation()}
         >
-          <View style={[styles.handle, { backgroundColor: theme.border }]} />
+          {!isDialog && (
+            <View style={[styles.handle, { backgroundColor: theme.border }]} />
+          )}
 
           {/* Header badges & close */}
           <View style={styles.header}>
@@ -423,11 +440,24 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  backdropDialog: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
   sheet: {
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     maxHeight: '86%',
     paddingBottom: 24,
+  },
+  dialogSheet: {
+    width: '100%',
+    maxWidth: 540,
+    maxHeight: '84%',
+    borderRadius: 22,
+    paddingTop: 18,
+    paddingBottom: 20,
   },
   handle: {
     width: 38,

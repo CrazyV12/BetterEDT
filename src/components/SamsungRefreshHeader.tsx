@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { AppTheme } from '../theme/theme';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 interface SamsungRefreshIndicatorProps {
   /** Native-driven Animated.Value representing pull distance in px (0..104) */
@@ -35,7 +37,7 @@ export const SamsungRefreshIndicator = React.memo(
             toValue: 1,
             duration: 950,
             easing: Easing.linear,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
           }),
         );
         const pulseLoop = Animated.loop(
@@ -44,13 +46,13 @@ export const SamsungRefreshIndicator = React.memo(
               toValue: 0.74,
               duration: 475,
               easing: Easing.inOut(Easing.ease),
-              useNativeDriver: true,
+              useNativeDriver: USE_NATIVE_DRIVER,
             }),
             Animated.timing(pulseAnim, {
               toValue: 1,
               duration: 475,
               easing: Easing.inOut(Easing.ease),
-              useNativeDriver: true,
+              useNativeDriver: USE_NATIVE_DRIVER,
             }),
           ]),
         );

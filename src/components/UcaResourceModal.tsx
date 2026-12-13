@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTheme } from '../theme/theme';
 import { UcaResourcePicker } from './UcaResourcePicker';
@@ -21,18 +28,39 @@ export function UcaResourceModal({
   onConfirm,
   onClose,
 }: UcaResourceModalProps) {
+  const { width } = useWindowDimensions();
+  const isDialog = width >= 640;
   const [localError, setLocalError] = useState<string | null>(null);
 
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={isDialog ? 'fade' : 'slide'}
       onRequestClose={onClose}
     >
-      <View style={[styles.backdrop, { backgroundColor: theme.overlay }]}>
-        <View style={[styles.sheet, { backgroundColor: theme.bg }]}>
-          <View style={[styles.handle, { backgroundColor: theme.border }]} />
+      <Pressable
+        style={[
+          styles.backdrop,
+          isDialog && styles.backdropDialog,
+          { backgroundColor: theme.overlay },
+        ]}
+        onPress={onClose}
+      >
+        <Pressable
+          style={[
+            styles.sheet,
+            isDialog && [
+              styles.dialogSheet,
+              { borderColor: theme.border, borderWidth: 1 },
+            ],
+            { backgroundColor: theme.bg },
+          ]}
+          onPress={(e) => e.stopPropagation()}
+        >
+          {!isDialog && (
+            <View style={[styles.handle, { backgroundColor: theme.border }]} />
+          )}
           <View style={styles.header}>
             <View style={styles.headerTextCol}>
               <Text style={[styles.title, { color: theme.textPrimary }]}>
@@ -69,8 +97,8 @@ export function UcaResourceModal({
               }
             }}
           />
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }
@@ -80,12 +108,27 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  backdropDialog: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
   sheet: {
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     height: '90%',
     paddingHorizontal: 16,
     paddingBottom: 20,
+  },
+  dialogSheet: {
+    width: '100%',
+    maxWidth: 620,
+    height: '86%',
+    maxHeight: 740,
+    borderRadius: 22,
+    paddingTop: 18,
+    paddingHorizontal: 20,
+    paddingBottom: 18,
   },
   handle: {
     width: 38,

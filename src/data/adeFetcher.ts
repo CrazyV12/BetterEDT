@@ -93,6 +93,28 @@ export interface FetchIcsOptions {
 }
 
 /**
+ * In web browsers (PC / Safari iOS), university ADE servers do not expose CORS headers.
+ * Route browser requests through the same-origin `/api/ics` proxy (or an optional
+ * `EXPO_PUBLIC_ICS_PROXY_URL` override), while native Android/iOS apps fetch directly.
+ */
+function isBrowserRuntime(): boolean {
+  return typeof window !== 'undefined' && typeof document !== 'undefined';
+}
+
+export function resolveFetchTargetUrl(safeUrl: string): string {
+  if (!isBrowserRuntime()) {
+    return safeUrl;
+  }
+  const configuredProxy =
+    typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_ICS_PROXY_URL
+      ? process.env.EXPO_PUBLIC_ICS_PROXY_URL.trim()
+      : '';
+  const proxyBase = configuredProxy || '/api/ics';
+  const separator = proxyBase.includes('?') ? '&' : '?';
+  return `${proxyBase}${separator}url=${encodeURIComponent(safeUrl)}`;
+}
+
+/**
  * Fetches an iCalendar (.ics) feed with:
  * - strict HTTPS & anti-SSRF URL validation
  * - single-flight deduplication, cooldown, sliding-window rate limits, and circuit breaker
@@ -129,7 +151,8 @@ export async function fetchAdeIcsFromUrl(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetch(safeUrl, {
+    const targetUrl = resolveFetchTargetUrl(safeUrl);
+    const response = await fetch(targetUrl, {
       method: 'GET',
       headers: {
         Accept: 'text/calendar, text/plain;q=0.9',

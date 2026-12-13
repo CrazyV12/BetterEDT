@@ -12,9 +12,12 @@ import {
   Easing,
   LayoutChangeEvent,
   PanResponder,
+  Platform,
   StyleSheet,
   View,
 } from 'react-native';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 import {
   addDaysToDateKey,
   diffDaysBetweenDateKeys,
@@ -95,7 +98,7 @@ export const HorizontalAgendaPager = forwardRef<
         toValue: targetX,
         duration,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }).start(({ finished }) => {
         if (!finished) {
           isAnimatingRef.current = false;
@@ -207,7 +210,10 @@ export const HorizontalAgendaPager = forwardRef<
 
   return (
     <View
-      style={styles.viewport}
+      style={[
+        styles.viewport,
+        Platform.OS === 'web' && ({ userSelect: 'none' } as object),
+      ]}
       onLayout={handleLayout}
       {...panResponder.panHandlers}
     >

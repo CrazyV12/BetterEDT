@@ -1,6 +1,7 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -18,13 +19,21 @@ import { UcaResourcePicker } from '../components/UcaResourcePicker';
 import { UpcomingView } from '../components/UpcomingView';
 import { WeekView } from '../components/WeekView';
 import { CourseEvent } from '../core/types';
+import { CalendarViewMode } from '../data/storage';
 import { useSchedule } from '../state/ScheduleContext';
 import {
+  addDaysToDateKey,
   formatMonthYear,
   getIsoWeekNumber,
   getMondayOfWeek,
   getTodayParisDateKey,
 } from '../utils/dateUtils';
+
+const DESKTOP_VIEW_MODES: { id: CalendarViewMode; label: string }[] = [
+  { id: 'week', label: 'Semaine' },
+  { id: 'day', label: 'Jour' },
+  { id: 'upcoming', label: 'À venir' },
+];
 
 export function ScheduleScreen() {
   const {
@@ -56,6 +65,8 @@ export function ScheduleScreen() {
 
   const { width } = useWindowDimensions();
   const isTablet = width >= 720;
+  const isDesktop = width >= 1024;
+  const isWeb = Platform.OS === 'web';
 
   const todayDateKey = getTodayParisDateKey();
   const [activeDateKey, setActiveDateKey] = useState<string>(todayDateKey);
@@ -63,6 +74,74 @@ export function ScheduleScreen() {
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [ucaPickerVisible, setUcaPickerVisible] = useState(false);
   const [onboardingError, setOnboardingError] = useState<string | null>(null);
+
+  // Sync browser body background & iOS Safari theme-color meta tag with active theme
+  useEffect(() => {
+    if (!isWeb || typeof document === 'undefined') return;
+    document.body.style.backgroundColor = theme.bg;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme.bg);
+    }
+  }, [isWeb, theme.bg]);
+
+  // Desktop keyboard shortcuts on Web (ArrowLeft/ArrowRight, T = Today, R = Refresh, Escape)
+  useEffect(() => {
+    if (!isWeb || typeof window === 'undefined' || needsOnboarding) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || target?.isContentEditable) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (selectedEvent) setSelectedEvent(null);
+        else if (ucaPickerVisible) setUcaPickerVisible(false);
+        else if (settingsVisible) setSettingsVisible(false);
+        return;
+      }
+
+      if (selectedEvent || settingsVisible || ucaPickerVisible) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === 'ArrowLeft') {
+        if (preferences.viewMode === 'week') {
+          e.preventDefault();
+          setActiveDateKey((prev) => addDaysToDateKey(prev, -7));
+        } else if (preferences.viewMode === 'day') {
+          e.preventDefault();
+          setActiveDateKey((prev) => addDaysToDateKey(prev, -1));
+        }
+      } else if (e.key === 'ArrowRight') {
+        if (preferences.viewMode === 'week') {
+          e.preventDefault();
+          setActiveDateKey((prev) => addDaysToDateKey(prev, 7));
+        } else if (preferences.viewMode === 'day') {
+          e.preventDefault();
+          setActiveDateKey((prev) => addDaysToDateKey(prev, 1));
+        }
+      } else if (e.key === 't' || e.key === 'T') {
+        e.preventDefault();
+        setActiveDateKey(todayDateKey);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        void refreshCurrentSource();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    isWeb,
+    needsOnboarding,
+    preferences.viewMode,
+    refreshCurrentSource,
+    selectedEvent,
+    settingsVisible,
+    todayDateKey,
+    ucaPickerVisible,
+  ]);
 
   const isViewingCurrentPeriod = useMemo(() => {
     if (preferences.viewMode === 'upcoming') return true;
@@ -160,6 +239,7 @@ export function ScheduleScreen() {
     >
       <StatusBar style={theme.isDark ? 'light' : 'dark'} />
 
+      <View style={[styles.shell, isDesktop && styles.desktopShell]}>
       {/* Uniform, minimalist top header */}
       <View
         style={[
@@ -188,6 +268,42 @@ export function ScheduleScreen() {
           </Text>
         </View>
 
+        {/* Inline view switcher on tablet & desktop */}
+        {isTablet && (
+          <View
+            style={[
+              styles.desktopViewSwitcher,
+              { backgroundColor: theme.surfaceSubtle, borderColor: theme.border },
+            ]}
+          >
+            {DESKTOP_VIEW_MODES.map((mode) => {
+              const active = preferences.viewMode === mode.id;
+              return (
+                <Pressable
+                  key={mode.id}
+                  onPress={() => setViewMode(mode.id)}
+                  style={({ pressed }) => [
+                    styles.desktopViewBtn,
+                    active && { backgroundColor: theme.surface },
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.desktopViewBtnText,
+                      {
+                        color: active ? theme.accent : theme.textSecondary,
+                      },
+                    ]}
+                  >
+                    {mode.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
         <View style={styles.headerActions}>
           {!isViewingCurrentPeriod && (
             <Pressable
@@ -201,6 +317,29 @@ export function ScheduleScreen() {
               <Text style={[styles.todayPillText, { color: theme.accent }]}>
                 Aujourd’hui
               </Text>
+            </Pressable>
+          )}
+
+          {isWeb && (
+            <Pressable
+              onPress={() => void refreshCurrentSource()}
+              disabled={isSyncing}
+              style={({ pressed }) => [
+                styles.settingsBtn,
+                { backgroundColor: theme.surfaceSubtle },
+                pressed && styles.pressed,
+              ]}
+              accessibilityLabel="Actualiser"
+            >
+              {isSyncing ? (
+                <ActivityIndicator size="small" color={theme.accent} />
+              ) : (
+                <Ionicons
+                  name="refresh-outline"
+                  size={19}
+                  color={theme.textPrimary}
+                />
+              )}
             </Pressable>
           )}
 
@@ -361,6 +500,7 @@ export function ScheduleScreen() {
         onConfirm={selectUcaResources}
         onClose={() => setUcaPickerVisible(false)}
       />
+      </View>
     </SafeAreaView>
   );
 }
@@ -368,6 +508,31 @@ export function ScheduleScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+  },
+  shell: {
+    flex: 1,
+    width: '100%',
+  },
+  desktopShell: {
+    maxWidth: 1240,
+    alignSelf: 'center',
+  },
+  desktopViewSwitcher: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 3,
+    gap: 2,
+  },
+  desktopViewBtn: {
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+    borderRadius: 9,
+  },
+  desktopViewBtnText: {
+    fontSize: 12.5,
+    fontWeight: '700',
   },
   loadingContainer: {
     flex: 1,

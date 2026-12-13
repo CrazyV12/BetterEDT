@@ -163,6 +163,7 @@ interface WeekCardPageProps {
   todayDateKey: string;
   showSaturday: boolean;
   isTablet: boolean;
+  isDesktop: boolean;
   gridHeight: number;
   onMeasureGridHeight?: (height: number) => void;
   eventsByDate: Map<string, CourseEvent[]>;
@@ -177,6 +178,7 @@ const WeekCardPage = React.memo(function WeekCardPage({
   todayDateKey,
   showSaturday,
   isTablet,
+  isDesktop,
   gridHeight,
   onMeasureGridHeight,
   eventsByDate,
@@ -185,6 +187,7 @@ const WeekCardPage = React.memo(function WeekCardPage({
   onOpenDay,
   theme,
 }: WeekCardPageProps) {
+  const timeColWidth = isDesktop ? 44 : TIME_COL_WIDTH;
   const saturdayKey = useMemo(
     () => addDaysToDateKey(getMondayOfWeek(anchorDateKey), 5),
     [anchorDateKey],
@@ -238,21 +241,24 @@ const WeekCardPage = React.memo(function WeekCardPage({
         <View
           style={[styles.daysHeaderRow, { borderBottomColor: theme.border }]}
         >
-          <View style={{ width: TIME_COL_WIDTH }} />
+          <View style={{ width: timeColWidth }} />
           {visibleDays.map((dayKey) => {
             const pill = formatShortDayPill(dayKey);
             const isTodayCol = dayKey === todayDateKey;
             return (
               <View key={dayKey} style={styles.dayHeaderCell}>
-                <View
-                  style={[
+                <Pressable
+                  onPress={() => onOpenDay?.(dayKey)}
+                  style={({ pressed }) => [
                     styles.dayPill,
                     isTodayCol && { backgroundColor: theme.accent },
+                    pressed && styles.pressed,
                   ]}
                 >
                   <Text
                     style={[
                       styles.dayWeekday,
+                      isDesktop && { fontSize: 11 },
                       {
                         color: isTodayCol
                           ? theme.accentOnSolid
@@ -265,6 +271,7 @@ const WeekCardPage = React.memo(function WeekCardPage({
                   <Text
                     style={[
                       styles.dayNum,
+                      isDesktop && { fontSize: 15 },
                       {
                         color: isTodayCol
                           ? theme.accentOnSolid
@@ -274,7 +281,7 @@ const WeekCardPage = React.memo(function WeekCardPage({
                   >
                     {pill.dayNum}
                   </Text>
-                </View>
+                </Pressable>
               </View>
             );
           })}
@@ -282,7 +289,7 @@ const WeekCardPage = React.memo(function WeekCardPage({
 
         {/* Auto-fitted full-day time grid (no vertical scroll) */}
         <View style={styles.gridBody} onLayout={handleLayout}>
-          <View style={[styles.timeAxis, { width: TIME_COL_WIDTH }]}>
+          <View style={[styles.timeAxis, { width: timeColWidth }]}>
             {gridHeight > 0 &&
               HOUR_MARKS.map((h) => {
                 const y = (h * 60 - START_MINUTES) * pxPerMinute;
@@ -291,6 +298,7 @@ const WeekCardPage = React.memo(function WeekCardPage({
                     key={h}
                     style={[
                       styles.hourText,
+                      isDesktop && { fontSize: 11, right: 8 },
                       { top: y - 6, color: theme.textMuted },
                     ]}
                   >
@@ -404,6 +412,7 @@ const WeekCardPage = React.memo(function WeekCardPage({
                         <Text
                           style={[
                             styles.blockTime,
+                            isDesktop && { fontSize: 10 },
                             { color: palette.badgeText },
                           ]}
                           numberOfLines={1}
@@ -416,7 +425,8 @@ const WeekCardPage = React.memo(function WeekCardPage({
                             styles.blockSubject,
                             {
                               color: theme.textPrimary,
-                              fontSize: isTablet ? 11.5 : 10,
+                              fontSize: isDesktop ? 12.5 : isTablet ? 11.5 : 10,
+                              lineHeight: isDesktop ? 15 : 12.5,
                             },
                           ]}
                           numberOfLines={
@@ -429,6 +439,7 @@ const WeekCardPage = React.memo(function WeekCardPage({
                           <Text
                             style={[
                               styles.blockRoom,
+                              isDesktop && { fontSize: 10 },
                               { color: theme.textSecondary },
                             ]}
                             numberOfLines={1}
@@ -478,6 +489,7 @@ export function WeekView({
 }: WeekViewProps) {
   const { width } = useWindowDimensions();
   const isTablet = width >= 720;
+  const isDesktop = width >= 1024;
   const pagerRef = useRef<HorizontalAgendaPagerHandle>(null);
   const [gridHeight, setGridHeight] = useState(0);
 
@@ -504,6 +516,7 @@ export function WeekView({
         todayDateKey={todayDateKey}
         showSaturday={showSaturday}
         isTablet={isTablet}
+        isDesktop={isDesktop}
         gridHeight={gridHeight}
         onMeasureGridHeight={handleMeasureGridHeight}
         eventsByDate={eventsByDate}
@@ -518,6 +531,7 @@ export function WeekView({
       getEventHighlight,
       gridHeight,
       handleMeasureGridHeight,
+      isDesktop,
       isTablet,
       onOpenDay,
       onSelectEvent,

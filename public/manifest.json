@@ -1,0 +1,26 @@
+{
+  "name": "BetterEDT — Emploi du temps UCA",
+  "short_name": "BetterEDT",
+  "description": "Emploi du temps fluide, minimaliste et hors-ligne pour l'Université Clermont Auvergne.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#151F32",
+  "theme_color": "#151F32",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

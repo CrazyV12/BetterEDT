@@ -3,11 +3,20 @@ import {
   Animated,
   Easing,
   PanResponder,
+  Platform,
   StyleSheet,
   View,
 } from 'react-native';
 import { AppTheme } from '../theme/theme';
 import { SamsungRefreshIndicator } from './SamsungRefreshHeader';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+
+function isTouchPullSupported(): boolean {
+  if (Platform.OS !== 'web') return true;
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(pointer: coarse)').matches;
+}
 
 const PULL_THRESHOLD = 66;
 const MAX_PULL_DISTANCE = 96;
@@ -49,14 +58,14 @@ export function PullToRefreshWrapper({
         toValue: REFRESH_REST_OFFSET,
         duration: 180,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }).start();
     } else {
       Animated.timing(pullY, {
         toValue: 0,
         duration: 200,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }).start();
     }
   }, [isRefreshing, pullY]);
@@ -66,6 +75,7 @@ export function PullToRefreshWrapper({
       PanResponder.create({
         onStartShouldSetPanResponder: () => false,
         onMoveShouldSetPanResponder: (_, gs) => {
+          if (!isTouchPullSupported()) return false;
           const { isRefreshing: busy, enabledRef: canPullRef } =
             stateRef.current;
           if (busy) return false;
@@ -95,7 +105,7 @@ export function PullToRefreshWrapper({
               toValue: 0,
               duration: 190,
               easing: Easing.out(Easing.cubic),
-              useNativeDriver: true,
+              useNativeDriver: USE_NATIVE_DRIVER,
             }).start();
           }
         },
@@ -107,7 +117,7 @@ export function PullToRefreshWrapper({
               toValue: 0,
               duration: 180,
               easing: Easing.out(Easing.cubic),
-              useNativeDriver: true,
+              useNativeDriver: USE_NATIVE_DRIVER,
             }).start();
           }
         },

@@ -8,6 +8,7 @@ import {
   Switch,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -67,6 +68,8 @@ export function SettingsModal({
   onResetApp,
   onClose,
 }: SettingsModalProps) {
+  const { width } = useWindowDimensions();
+  const isDialog = width >= 640;
   const [urlInput, setUrlInput] = useState(sourceMode === 'url' ? sourceUrl : '');
   const [urlError, setUrlError] = useState<string | null>(null);
   const [urlSuccess, setUrlSuccess] = useState(false);
@@ -94,18 +97,31 @@ export function SettingsModal({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={isDialog ? 'fade' : 'slide'}
       onRequestClose={onClose}
     >
       <Pressable
-        style={[styles.backdrop, { backgroundColor: theme.overlay }]}
+        style={[
+          styles.backdrop,
+          isDialog && styles.backdropDialog,
+          { backgroundColor: theme.overlay },
+        ]}
         onPress={onClose}
       >
         <Pressable
-          style={[styles.sheet, { backgroundColor: theme.bg }]}
+          style={[
+            styles.sheet,
+            isDialog && [
+              styles.dialogSheet,
+              { borderColor: theme.border, borderWidth: 1 },
+            ],
+            { backgroundColor: theme.bg },
+          ]}
           onPress={(e) => e.stopPropagation()}
         >
-          <View style={[styles.handle, { backgroundColor: theme.border }]} />
+          {!isDialog && (
+            <View style={[styles.handle, { backgroundColor: theme.border }]} />
+          )}
 
           {/* Header */}
           <View style={styles.header}>
@@ -395,12 +411,26 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  backdropDialog: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
   sheet: {
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     maxHeight: '88%',
     paddingHorizontal: 18,
     paddingBottom: 26,
+  },
+  dialogSheet: {
+    width: '100%',
+    maxWidth: 540,
+    maxHeight: '86%',
+    borderRadius: 22,
+    paddingTop: 18,
+    paddingHorizontal: 22,
+    paddingBottom: 22,
   },
   handle: {
     width: 38,
